@@ -31,9 +31,9 @@ export async function requireAdmin(request: Request, permission: AdminPermission
     .split(",").map((email) => email.trim().toLowerCase()).filter(Boolean);
   const email = session.user.email.toLowerCase();
 
-  // Configured bootstrap administrators receive the initial super-admin record.
-  // ON CONFLICT deliberately does not reactivate a disabled administrator.
-  if (configuredEmails.includes(email)) {
+  // Bootstrap only accounts whose email ownership has been verified.
+  // Existing administrator rows are not changed by this check.
+  if (configuredEmails.includes(email) && session.user.emailVerified === true) {
     await getDb().query(
       `INSERT INTO admin_users (user_id, role, is_active)
        VALUES ($1, 'super_admin', true)

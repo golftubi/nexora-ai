@@ -42,7 +42,7 @@ export function getAuth() {
     baseURL: process.env.BETTER_AUTH_URL,
     trustedOrigins,
     emailAndPassword: { enabled: true, minPasswordLength: 10, maxPasswordLength: 128, requireEmailVerification: false },
-    session: { cookieCache: { enabled: true, maxAge: 5 * 60 }, expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
+    session: { cookieCache: { enabled: true, maxAge: 60 }, expiresIn: 60 * 60 * 24 * 30, updateAge: 60 * 60 * 24 },
     rateLimit: { enabled: true, window: 60, max: 10 },
   });
 

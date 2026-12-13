@@ -17,7 +17,12 @@ const rolePermissions: Record<string, AdminPermission[]> = {
 };
 
 export async function requireAdmin(request: Request, permission: AdminPermission = "admin:read") {
-  const session = await getAuth().api.getSession({ headers: request.headers });
+  // Administrative actions must not rely on the short-lived cookie session cache.
+  // Revalidate against the session store so revoked sessions lose admin access promptly.
+  const session = await getAuth().api.getSession({
+    headers: request.headers,
+    query: { disableCookieCache: true },
+  });
   if (!session?.user) {
     return { response: Response.json({ error: "Sign in to access the admin dashboard." }, { status: 401 }) } as const;
   }

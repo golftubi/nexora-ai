@@ -146,7 +146,7 @@ export default function DocumentLibrary({ selectedIds, onSelectionChange, projec
   return (
     <section className="document-library" aria-label="Document library">
       <div className="document-library-heading">
-        <div><strong>Document library</strong><small>Use up to five selected documents as reference in your next message.</small></div>
+        <div><strong>Document library</strong><small>Use up to five selected documents as reference in chat until you deselect them.</small></div>
         <span>{usage.used}/{usage.limit} monthly uploads</span>
       </div>
       <div className="document-upload-row">

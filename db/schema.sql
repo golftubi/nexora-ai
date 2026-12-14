@@ -129,3 +129,9 @@ CREATE TABLE IF NOT EXISTS documents (
 );
 CREATE INDEX IF NOT EXISTS documents_user_created_idx ON documents(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS documents_project_created_idx ON documents(project_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS document_upload_events (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id text NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS document_upload_events_user_created_idx ON document_upload_events(user_id, created_at DESC);

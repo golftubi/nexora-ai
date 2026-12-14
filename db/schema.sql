@@ -115,3 +115,17 @@ CREATE TABLE IF NOT EXISTS projects (id uuid PRIMARY KEY DEFAULT gen_random_uuid
 CREATE INDEX IF NOT EXISTS projects_user_updated_idx ON projects(user_id, updated_at DESC);
 ALTER TABLE conversations ADD COLUMN IF NOT EXISTS project_id uuid REFERENCES projects(id) ON DELETE SET NULL;
 CREATE INDEX IF NOT EXISTS conversations_project_updated_idx ON conversations(project_id, updated_at DESC);
+
+-- User-owned document library. Original files are not retained; only extracted text and metadata are stored.
+CREATE TABLE IF NOT EXISTS documents (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id text NOT NULL REFERENCES "user"(id) ON DELETE CASCADE,
+  project_id uuid REFERENCES projects(id) ON DELETE SET NULL,
+  filename text NOT NULL,
+  mime_type text NOT NULL,
+  file_size bigint NOT NULL CHECK (file_size > 0),
+  extracted_text text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS documents_user_created_idx ON documents(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS documents_project_created_idx ON documents(project_id, created_at DESC);

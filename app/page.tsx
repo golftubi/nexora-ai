@@ -219,6 +219,8 @@ export default function Home() {
       setHistoryLoading(false);
       setProjects([]);
       setPlanUsage(null);
+      setSelectedDocumentIds([]);
+      setDocumentsOpen(false);
       setActiveProjectId(null);
       setConversationId(null);
       setMessages([]);

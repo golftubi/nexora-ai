@@ -90,7 +90,7 @@ export async function POST(request: Request) {
         }
       }
       const count = await client.query(
-        "SELECT count(*)::int AS used FROM documents WHERE user_id = $1 AND created_at >= ((date_trunc('month', now() AT TIME ZONE 'UTC')) AT TIME ZONE 'UTC')",
+        "SELECT count(*)::int AS used FROM document_upload_events WHERE user_id = $1 AND created_at >= ((date_trunc('month', now() AT TIME ZONE 'UTC')) AT TIME ZONE 'UTC')",
         [session.user.id],
       );
       const used = Number(count.rows[0]?.used ?? 0);

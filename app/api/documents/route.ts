@@ -21,7 +21,7 @@ export async function GET(request: Request) {
       [session.user.id],
     );
     const usage = await getDb().query(
-      "SELECT count(*)::int AS used FROM documents WHERE user_id = $1 AND created_at >= ((date_trunc('month', now() AT TIME ZONE 'UTC')) AT TIME ZONE 'UTC')",
+      "SELECT count(*)::int AS used FROM document_upload_events WHERE user_id = $1 AND created_at >= ((date_trunc('month', now() AT TIME ZONE 'UTC')) AT TIME ZONE 'UTC')",
       [session.user.id],
     );
     return Response.json({
@@ -105,6 +105,7 @@ export async function POST(request: Request) {
                    project_id AS "projectId", created_at AS "createdAt"`,
         [session.user.id, projectId, filename, mimeType || "application/octet-stream", fileSize, extractedText],
       );
+      await client.query("INSERT INTO document_upload_events (user_id) VALUES ($1)", [session.user.id]);
       await client.query("COMMIT");
       return Response.json({ document: inserted.rows[0], usage: { used: used + 1, limit: uploadLimit } }, { status: 201 });
     } catch (error) {

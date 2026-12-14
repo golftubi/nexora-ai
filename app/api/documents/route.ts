@@ -53,8 +53,11 @@ export async function POST(request: Request) {
     const extension = filename.includes(".") ? filename.split(".").pop()!.toLowerCase() : "";
     const mimeType = typeof body.mimeType === "string" ? body.mimeType.split(";")[0].trim().slice(0, 120) : "";
     const fileSize = Number(body.fileSize);
-    const extractedText = typeof body.extractedText === "string" ? body.extractedText.trim() : "";
+    const extractedText = typeof body.extractedText === "string" ? body.extractedText.replace(/\u0000/g, "").trim() : "";
     const projectId = typeof body.projectId === "string" ? body.projectId : null;
+    if (projectId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(projectId)) {
+      return Response.json({ error: "Invalid Project reference." }, { status: 400 });
+    }
     const maxBytes = Number(subscription.limits.max_file_size_mb ?? 10) * 1024 * 1024;
     const uploadLimit = Number(subscription.limits.file_uploads_per_month ?? 5);
 

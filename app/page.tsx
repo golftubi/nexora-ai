@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import DocumentLibrary from "@/components/document-library";
 
 const assistants = [
   { id: "general", name: "General Intelligence", desc: "Everyday reasoning, planning and problem-solving.", welcome: "A versatile assistant for everyday thinking.", prompts: ["Help me plan a project", "Explain a complex topic", "Compare two options"], icon: "✦" },
@@ -117,6 +118,8 @@ export default function Home() {
   const [openingConversationId, setOpeningConversationId] = useState<string | null>(null);
   const [projects, setProjects] = useState<{ id: string; name: string; description: string; instructions: string; conversationCount: number }[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+  const [documentsOpen, setDocumentsOpen] = useState(false);
+  const [selectedDocumentIds, setSelectedDocumentIds] = useState<string[]>([]);
   const [planUsage, setPlanUsage] = useState<{ plan: { name: string }; usage: { messages: { used: number; limit: number }; projects: { used: number; limit: number } } } | null>(null);
   const { data: session, isPending } = authClient.useSession();
 
@@ -289,7 +292,7 @@ export default function Home() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ assistant, messages: next, conversationId: activeId }),
+        body: JSON.stringify({ assistant, messages: next, conversationId: activeId, documentIds: selectedDocumentIds }),
       });
       if (!response.ok) {
         const raw = await response.text();
@@ -334,6 +337,8 @@ export default function Home() {
     setMessages([]);
     setConversationId(null);
     setConversations([]);
+    setSelectedDocumentIds([]);
+    setDocumentsOpen(false);
   }
 
   function startNewConversation() {
@@ -377,10 +382,11 @@ export default function Home() {
         <header>
           <div className="workspace-heading"><button className="mobile-menu-button" aria-label="Open navigation" aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen(true)}>☰</button><div><span className="eyebrow">NEXORA AI WORKSPACE</span><h1>{assistants.find((item) => item.id === assistant)?.name}</h1></div></div>
           <div className="account-actions">
-            {isPending ? <span className="status">CHECKING SESSION</span> : session?.user ? <><span className="account-email">{session.user.email}</span>{session.user.email?.toLowerCase() === "golf90002000@gmail.com" && <Link className="account-button primary" href="/admin">Admin console</Link>}<button className="account-button" onClick={signOut}>Sign out</button></> : <><Link className="account-button" href="/sign-in">Sign in</Link><Link className="account-button primary" href="/sign-up">Create account</Link></>}
+            {isPending ? <span className="status">CHECKING SESSION</span> : session?.user ? <><span className="account-email">{session.user.email}</span><button className="account-button" onClick={() => setDocumentsOpen((value) => !value)} aria-expanded={documentsOpen}>Documents</button>{session.user.email?.toLowerCase() === "golf90002000@gmail.com" && <Link className="account-button primary" href="/admin">Admin console</Link>}<button className="account-button" onClick={signOut}>Sign out</button></> : <><Link className="account-button" href="/sign-in">Sign in</Link><Link className="account-button primary" href="/sign-up">Create account</Link></>}
           </div>
         </header>
         <div className="chat">
+          {session?.user && documentsOpen && <DocumentLibrary selectedIds={selectedDocumentIds} onSelectionChange={setSelectedDocumentIds} projectId={activeProjectId} />}
           {messages.length === 0 ? <div className="welcome">
             <div className="orb">{assistants.find((item) => item.id === assistant)?.icon || "✦"}</div><span className="eyebrow">{assistants.find((item) => item.id === assistant)?.name.toUpperCase()} WORKSPACE</span>
             <h2>{assistant === "general" ? <>What would you like<br />to work on today?</> : <>Your specialist<br />workspace is ready.</>}</h2>
@@ -395,7 +401,7 @@ export default function Home() {
         <div className="composer">
           <textarea value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }} placeholder={session?.user ? "Message " + (assistants.find((item) => item.id === assistant)?.name || "Nexora AI") + "..." : "Sign in to start a conversation..."} rows={2} />
           <button onClick={() => void send()} disabled={busy || !input.trim()}>{busy ? "…" : "↑"}</button>
-          <small>AI can make mistakes. Verify important information.</small>
+          <small>AI can make mistakes. Verify important information.{selectedDocumentIds.length > 0 ? " · " + selectedDocumentIds.length + " document(s) selected" : ""}</small>
         </div>
       </section>
     </main>

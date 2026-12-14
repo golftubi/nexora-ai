@@ -51,7 +51,7 @@ export async function POST(request: Request) {
       ? body.filename.replace(/[\\/\u0000-\u001f\u007f]/g, "_").trim().slice(0, 180)
       : "";
     const extension = filename.includes(".") ? filename.split(".").pop()!.toLowerCase() : "";
-    const mimeType = typeof body.mimeType === "string" ? body.mimeType.slice(0, 120) : "";
+    const mimeType = typeof body.mimeType === "string" ? body.mimeType.split(";")[0].trim().slice(0, 120) : "";
     const fileSize = Number(body.fileSize);
     const extractedText = typeof body.extractedText === "string" ? body.extractedText.trim() : "";
     const projectId = typeof body.projectId === "string" ? body.projectId : null;
@@ -67,10 +67,10 @@ export async function POST(request: Request) {
     if (!extractedText || extractedText.length > MAX_EXTRACTED_CHARACTERS) {
       return Response.json({ error: "The extracted document text is empty or exceeds the 150,000-character processing limit." }, { status: 400 });
     }
-    if (extension === "pdf" && mimeType && mimeType !== "application/pdf") {
+    if (extension === "pdf" && mimeType && mimeType !== "application/pdf" && mimeType !== "application/octet-stream") {
       return Response.json({ error: "The selected file type does not match its PDF extension." }, { status: 400 });
     }
-    if (extension === "docx" && mimeType && mimeType !== "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+    if (extension === "docx" && mimeType && mimeType !== "application/vnd.openxmlformats-officedocument.wordprocessingml.document" && mimeType !== "application/octet-stream") {
       return Response.json({ error: "The selected file type does not match its DOCX extension." }, { status: 400 });
     }
     if (extension === "txt" && mimeType && mimeType !== "text/plain" && mimeType !== "application/octet-stream") {

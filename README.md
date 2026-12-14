@@ -39,7 +39,9 @@ See [README-NEON-MIGRATION.md](./README-NEON-MIGRATION.md) for the deployment ch
 ## Current implementation scope
 The current implementation includes the specialist workspace UI, email/password registration and sign-in, Better Auth session checks on the chat API, server-side restricted-assistant access, and the initial Neon application schema.
 
-Conversation/message persistence, organisation administration UI, document upload and processing, usage metering integration, billing, admin console, email delivery for password resets/verification, distributed rate-limit storage, and a full production security review remain follow-on work. The app must not be treated as production-ready until those controls and the database bootstrap are complete.
+The current workspace also includes persistent conversations, Projects, organisation administration, usage metering, the admin console, and a document library for PDF, DOCX and TXT reference material. Document files are extracted in the browser; Nexora stores extracted text and metadata in Neon, not the original binary files. The free plan allows five uploads per month, up to 10 MB per file, and up to 150,000 extracted characters per document. Selected documents can be referenced in chat, with ownership checks and prompt-injection-resistant handling of document contents.
+
+Email delivery for password resets/verification, distributed rate-limit storage, billing, and a full production security review remain follow-on work. The app must not be treated as fully production-ready until outstanding security tests and database bootstrap controls are complete.
 
 ## Deploy
 Connect this repository to the Vercel project. Configure the environment variables in Vercel Project Settings and redeploy after the Neon database is provisioned. Do not commit secrets.

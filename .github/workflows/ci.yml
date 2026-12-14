@@ -21,4 +21,9 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Build
+        env:
+          # Build-time placeholders only; CI never connects to a real database or auth service.
+          DATABASE_URL: postgresql://ci:ci@127.0.0.1:5432/nexora_ci
+          BETTER_AUTH_SECRET: ci-only-placeholder-secret-not-for-any-deployment-000000000000
+          NEXT_TELEMETRY_DISABLED: 1
         run: npm run build

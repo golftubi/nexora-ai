@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     const [usage, projects, documents] = await Promise.all([
       db.query("SELECT messages_used AS \"messagesUsed\" FROM user_daily_usage WHERE user_id=$1 AND usage_date=(now() AT TIME ZONE 'UTC')::date", [session.user.id]),
       db.query("SELECT count(*)::int AS total FROM projects WHERE user_id=$1", [session.user.id]),
-      db.query("SELECT count(*)::int AS total FROM documents WHERE user_id=$1 AND created_at >= ((date_trunc('month', now() AT TIME ZONE 'UTC')) AT TIME ZONE 'UTC')", [session.user.id]),
+      db.query("SELECT count(*)::int AS total FROM document_upload_events WHERE user_id=$1 AND created_at >= ((date_trunc('month', now() AT TIME ZONE 'UTC')) AT TIME ZONE 'UTC')", [session.user.id]),
     ]);
     return Response.json({
       plan: { id: subscription.planId, name: subscription.planName, status: subscription.status },
